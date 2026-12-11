@@ -1,6 +1,8 @@
 *.log
 .DS_Store
 .env
+/deploy-secrets.local.txt
+/deploy-build/
 .env.backup
 .env.production
 .phpactor.json
