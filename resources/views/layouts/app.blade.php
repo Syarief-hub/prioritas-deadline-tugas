@@ -184,6 +184,42 @@
                 font-weight: 600;
             }
 
+            .ringkasan-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+                gap: 0.75rem;
+            }
+
+            .ringkasan-item {
+                padding: 0.9rem 1rem;
+            }
+
+            .ringkasan-label {
+                margin: 0 0 0.25rem;
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--teks-lembut);
+            }
+
+            .ringkasan-nilai {
+                margin: 0;
+                font-size: 1.35rem;
+                font-weight: 700;
+                line-height: 1.25;
+            }
+
+            .ringkasan-nama {
+                font-size: 1rem;
+            }
+
+            .ringkasan-keterangan {
+                margin: 0.15rem 0 0;
+                font-size: 0.85rem;
+                color: var(--teks-lembut);
+            }
+
             .kosong {
                 margin: 0;
                 padding: 2rem 1.25rem;
@@ -220,6 +256,32 @@
                 padding-top: 0.25rem;
             }
 
+            .saringan-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+                align-items: end;
+                gap: 1rem 1.25rem;
+            }
+
+            .saringan-aksi {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .kotak-kosong {
+                padding: 1.5rem 1.25rem;
+                text-align: center;
+            }
+
+            .kotak-kosong .kosong {
+                padding: 0 0 1rem;
+            }
+
+            .kosong-aksi {
+                margin: 0;
+            }
+
             label {
                 display: block;
                 margin-bottom: 0.3rem;
@@ -229,7 +291,8 @@
 
             input[type="text"],
             input[type="number"],
-            input[type="datetime-local"] {
+            input[type="datetime-local"],
+            select {
                 width: 100%;
                 padding: 0.55rem 0.7rem;
                 border: 1px solid #c6cedb;
@@ -241,11 +304,13 @@
                 appearance: none;
             }
 
-            input[type="datetime-local"] {
+            input[type="datetime-local"],
+            select {
                 min-height: 2.7rem;
             }
 
-            input:focus {
+            input:focus,
+            select:focus {
                 outline: 2px solid var(--aksen);
                 outline-offset: 1px;
                 border-color: var(--aksen);
@@ -290,6 +355,7 @@
 
             .tombol {
                 display: inline-flex;
+                text-decoration: none;
                 align-items: center;
                 justify-content: center;
                 min-height: 2.35rem;
@@ -355,6 +421,18 @@
 
                 .form-grid {
                     grid-template-columns: minmax(0, 1fr);
+                }
+
+                .ringkasan-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .saringan-grid {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+
+                .saringan-aksi .tombol {
+                    flex: 1 1 auto;
                 }
 
                 .kolom-tombol {

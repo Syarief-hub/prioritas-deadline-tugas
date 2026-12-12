@@ -18,6 +18,8 @@
         <div class="pesan-sukses" role="status">{{ session('sukses') }}</div>
     @endif
 
+    @include('tugas._ringkasan')
+
     <section class="bagian">
         <h2>Tambah tugas</h2>
 
@@ -25,22 +27,47 @@
     </section>
 
     <section class="bagian">
-        <h2>Tugas belum selesai</h2>
+        <h2>Cari dan saring tugas</h2>
 
-        @include('tugas._tabel', [
-            'daftarBaris' => $tugasAktif,
-            'kosong' => 'Tidak ada tugas yang belum selesai.',
-            'tandaiPrioritas' => true,
-        ])
+        @include('tugas._saringan')
     </section>
 
-    <section class="bagian">
-        <h2>Tugas selesai</h2>
+    @php
+        $adaHasilSaringan = $tugasAktif->isNotEmpty() || $tugasSelesai->isNotEmpty();
+    @endphp
 
-        @include('tugas._tabel', [
-            'daftarBaris' => $tugasSelesai,
-            'kosong' => 'Belum ada tugas yang selesai.',
-            'tandaiPrioritas' => false,
-        ])
-    </section>
+    @if ($saringanAktif && ! $adaHasilSaringan)
+        <section class="bagian">
+            <div class="kartu kotak-kosong">
+                <p class="kosong">Tidak ada tugas yang cocok dengan pencarian/filter yang dipilih.</p>
+                <p class="kosong-aksi">
+                    <a class="tombol" href="{{ route('tugas.index') }}">Hapus saringan</a>
+                </p>
+            </div>
+        </section>
+    @else
+        <section class="bagian">
+            <h2>Tugas belum selesai</h2>
+
+            @include('tugas._tabel', [
+                'daftarBaris' => $tugasAktif,
+                'kosong' => $saringanAktif
+                    ? 'Tidak ada tugas belum selesai yang cocok dengan saringan.'
+                    : 'Tidak ada tugas yang belum selesai.',
+                'tandaiPrioritas' => true,
+            ])
+        </section>
+
+        <section class="bagian">
+            <h2>Tugas selesai</h2>
+
+            @include('tugas._tabel', [
+                'daftarBaris' => $tugasSelesai,
+                'kosong' => $saringanAktif
+                    ? 'Tidak ada tugas selesai yang cocok dengan saringan.'
+                    : 'Belum ada tugas yang selesai.',
+                'tandaiPrioritas' => false,
+            ])
+        </section>
+    @endif
 @endsection

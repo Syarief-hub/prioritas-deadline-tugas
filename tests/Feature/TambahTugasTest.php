@@ -119,8 +119,26 @@ class TambahTugasTest extends TestCase
     {
         $respons = $this->post('/tugas', $this->dataValid(['estimasi_pengerjaan' => '0']));
 
-        $respons->assertSessionHasErrors('estimasi_pengerjaan');
+        $respons->assertRedirect('/');
         $this->assertDatabaseCount('tugas', 0);
+        $this->assertDatabaseMissing('tugas', ['nama_tugas' => 'Tugas Baru']);
+
+        $halaman = $this->get('/');
+        $halaman->assertOk();
+        $halaman->assertSee('Tugas tidak disimpan.');
+        $halaman->assertSee('Estimasi pengerjaan harus antara 1 sampai 24 jam.');
+        $halaman->assertSee('value="0"', false);
+    }
+
+    public function test_input_estimasi_tidak_memblokir_nilai_di_luar_batas_di_browser(): void
+    {
+        // Tanpa min/max, browser tidak menolak form lebih dulu sehingga
+        // nilai 0/25 sampai ke server dan pesan validasi aplikasi tampil.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="estimasi_pengerjaan"', false)
+            ->assertDontSee('min="1"', false)
+            ->assertDontSee('max="24"', false);
     }
 
     public function test_estimasi_desimal_ditolak(): void

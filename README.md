@@ -42,9 +42,28 @@ Label ditentukan dengan percabangan berurutan pada fungsi murni `tentukanStatusT
 
 Estimasi pengerjaan harus berupa **bilangan bulat antara 1 sampai 24 jam**. Nilai 24 jam diterima, sedangkan 25 jam, 0, atau angka desimal seperti 2,5 ditolak. Validasi dilakukan di Form Request (`app/Http/Requests/StoreTugasRequest.php`) dengan pesan kesalahan berbahasa Indonesia, dan tugas yang tidak valid tidak disimpan.
 
+### Pengujian batas estimasi (BVA)
+
+Batas 1–24 jam diuji dengan **Boundary Value Analysis** memakai lima nilai: satu di bawah batas bawah, kedua batas, satu di bawah batas atas, dan satu di atas batas atas.
+
+| Nilai estimasi | Posisi | Hasil yang diharapkan |
+|---|---|---|
+| 0 | di bawah batas bawah | ditolak |
+| 1 | tepat batas bawah | diterima |
+| 23 | di bawah batas atas | diterima |
+| 24 | tepat batas atas | diterima |
+| 25 | di atas batas atas | ditolak |
+
+Penolakan 0 dan 25 harus menampilkan pesan **"Estimasi pengerjaan harus antara 1 sampai 24 jam."** dan tugas tidak bertambah. Pengujian ini dilakukan lewat form tambah tugas di browser dengan nama tugas, mata kuliah, dan deadline yang sama untuk kelima nilai, sehingga hanya variabel estimasi yang berbeda. Pengujian otomatis terkait ada di `tests/Feature/TambahTugasTest.php`.
+
+**Catatan perbaikan pesan validasi:** input estimasi semula memakai atribut HTML `min="1"` dan `max="24"`. Akibatnya browser menolak submit lebih dulu dan menampilkan pesan bawaannya, sehingga pesan validasi server tidak pernah tampil. Atribut `min`/`max` dihapus (input tetap `type="number"` dengan `step="1"`), sehingga nilai 0 dan 25 terkirim ke server dan pesan Indonesia dari `StoreTugasRequest` yang tampil. Aturan validasi 1–24 jam sendiri tidak berubah.
+
 ## Fitur utama
 
 - Halaman utama langsung terbuka tanpa login.
+- Ringkasan beban tugas di atas daftar: jumlah tugas aktif, jumlah tugas terlambat, total estimasi jam tugas aktif, dan tugas terdekat berikutnya (nama tugas + mata kuliah). Ringkasan selalu menghitung semua tugas, tidak terpengaruh saringan.
+- Pencarian tugas berdasarkan nama tugas atau mata kuliah (tidak peka huruf besar/kecil) lewat parameter GET `?cari=...`; hasil saringan tetap mengikuti urutan prioritas.
+- Filter status (Semua, Terlambat, Mulai sekarang, Hari ini, Besok, Masih aman, Selesai) lewat parameter GET `?status=...`, bisa digabung dengan pencarian. Urutan prioritas hasil saringan tetap sama, dan tersedia tombol **Hapus saringan**.
 - Daftar tugas otomatis terurut berdasarkan prioritas (tugas terlambat di atas, lalu waktu mulai paling lambat paling awal).
 - Waktu mulai paling lambat, sisa waktu menuju deadline (misalnya "2 hari 3 jam lagi" atau "terlambat 5 jam"), dan label status untuk setiap tugas.
 - Form tambah tugas: nama tugas, mata kuliah, deadline (tanggal + jam), dan estimasi pengerjaan.
@@ -121,7 +140,7 @@ Estimasi pengerjaan harus berupa **bilangan bulat antara 1 sampai 24 jam**. Nila
 php artisan test
 ```
 
-Tes mencakup fungsi status, pengurutan prioritas, perhitungan waktu mulai dan sisa waktu, serta aksi tambah/tandai selesai/hapus termasuk aturan estimasi 1–24 jam.
+Tes mencakup fungsi status, perhitungan ringkasan beban tugas, pencarian dan filter status (termasuk kombinasi serta hasil kosong), pengurutan prioritas, perhitungan waktu mulai dan sisa waktu, serta aksi tambah/tandai selesai/hapus termasuk aturan estimasi 1–24 jam.
 
 ## File penting
 
@@ -132,12 +151,19 @@ Tes mencakup fungsi status, pengurutan prioritas, perhitungan waktu mulai dan si
 | `app/Http/Requests/StoreTugasRequest.php` | Validasi form tambah tugas (estimasi 1–24 jam) |
 | `app/Models/Tugas.php` | Model tugas, perhitungan waktu mulai paling lambat dan sisa waktu |
 | `app/Support/StatusTugas.php` | Fungsi murni `tentukanStatusTugas` |
+| `app/Support/RingkasanBeban.php` | Perhitungan ringkasan beban tugas |
+| `app/Support/SaringanTugas.php` | Normalisasi dan penerapan pencarian/filter status |
 | `database/migrations/*_create_tugas_table.php` | Struktur tabel `tugas` (engine InnoDB) |
 | `database/seeders/TugasSeeder.php` | 5 tugas contoh dengan deadline relatif |
 | `resources/views/layouts/app.blade.php` | Layout dan CSS responsif |
 | `resources/views/tugas/index.blade.php` | Halaman utama |
+| `resources/views/tugas/_ringkasan.blade.php` | Blok ringkasan beban tugas |
+| `resources/views/tugas/_saringan.blade.php` | Form pencarian dan filter status |
 | `resources/views/tugas/_form.blade.php` | Form tambah tugas |
 | `resources/views/tugas/_tabel.blade.php` | Tabel/kartu daftar tugas |
 | `tests/Unit/StatusTugasTest.php` | Tes semua cabang label status |
+| `tests/Unit/RingkasanBebanTest.php` | Tes perhitungan ringkasan beban |
+| `tests/Feature/RingkasanBebanTest.php` | Tes tampilan ringkasan di halaman utama |
+| `tests/Feature/SaringanTugasTest.php` | Tes pencarian, filter status, kombinasi, dan hasil kosong |
 | `tests/Feature/PrioritasTugasTest.php` | Tes pengurutan dan perhitungan waktu |
 | `tests/Feature/TambahTugasTest.php` | Tes tambah, validasi estimasi, selesai, hapus |

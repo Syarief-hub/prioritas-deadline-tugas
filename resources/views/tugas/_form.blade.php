@@ -43,7 +43,8 @@
 
             <div class="kolom">
                 <label for="estimasi_pengerjaan">Estimasi pengerjaan (jam)</label>
-                <input id="estimasi_pengerjaan" name="estimasi_pengerjaan" type="number" min="1" max="24" step="1"
+                {{-- Tanpa min/max agar nilai 0 dan 25 tetap terkirim dan ditolak oleh StoreTugasRequest dengan pesan Indonesia. --}}
+                <input id="estimasi_pengerjaan" name="estimasi_pengerjaan" type="number" step="1"
                        value="{{ old('estimasi_pengerjaan') }}" placeholder="1 - 24"
                        aria-describedby="bantuan-estimasi galat-estimasi_pengerjaan">
                 <p class="bantuan" id="bantuan-estimasi">Bilangan bulat 1 sampai 24 jam.</p>

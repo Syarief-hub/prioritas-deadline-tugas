@@ -4,19 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTugasRequest;
 use App\Models\Tugas;
+use App\Support\RingkasanBeban;
+use App\Support\SaringanTugas;
 use App\Support\StatusTugas;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class TugasController extends Controller
 {
     /**
      * Tampilkan daftar tugas yang sudah diurutkan berdasarkan prioritas.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         $sekarang = now();
+        $cari = SaringanTugas::kataKunci($request->query('cari'));
+        $status = SaringanTugas::status($request->query('status'));
+        $saringanAktif = SaringanTugas::aktif($cari, $status);
+
         $semuaTugas = Tugas::all();
 
         $belumSelesai = $semuaTugas->where('status_selesai', false);
@@ -42,8 +49,14 @@ class TugasController extends Controller
             ->map(fn (Tugas $tugas) => $this->barisTugas($tugas, $sekarang));
 
         return view('tugas.index', [
-            'tugasAktif' => $tugasAktif,
-            'tugasSelesai' => $tugasSelesai,
+            // Ringkasan selalu dihitung dari semua tugas, bukan hasil saringan.
+            'ringkasan' => RingkasanBeban::hitung($belumSelesai, $sekarang),
+            'tugasAktif' => SaringanTugas::terapkan($tugasAktif, $cari, $status),
+            'tugasSelesai' => SaringanTugas::terapkan($tugasSelesai, $cari, $status),
+            'cari' => $cari,
+            'status' => $status,
+            'opsiStatus' => SaringanTugas::opsiStatus(),
+            'saringanAktif' => $saringanAktif,
         ]);
     }
 
