@@ -134,6 +134,12 @@ Penolakan 0 dan 25 harus menampilkan pesan **"Estimasi pengerjaan harus antara 1
    D:/laragon/bin/php/php-8.5.5-nts-Win32-vs17-x64/php.exe artisan serve
    ```
 
+## Pengujian UAS
+
+Pengujian UAS menguji fungsi murni `StatusTugas::tentukanStatusTugas()` di `app/Support/StatusTugas.php`. Fungsi ini punya 5 predikat keputusan dan 6 keluaran status. Kompleksitas siklomatik (V(G)) fungsi ini adalah **6** (E − N + 2 = 17 − 13 + 2 = 6, sama dengan 5 predikat + 1). Keenam jalur independen diuji lewat antarmuka dan semuanya lulus dengan cakupan sisi CFG 17/17 (100%).
+
+Detail CFG, daftar sisi, rencana masukan uji, dan hasil aktual ada di [docs/pengujian-uas-cfg.md](docs/pengujian-uas-cfg.md).
+
 ## Menjalankan pengujian
 
 ```bash
